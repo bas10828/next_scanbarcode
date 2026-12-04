@@ -15,7 +15,7 @@ import {
   createTheme,
   CssBaseline,
 } from "@mui/material";
-import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
+import TableChartIcon from "@mui/icons-material/TableChart";
 import VideocamIcon from "@mui/icons-material/Videocam";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import TransformIcon from "@mui/icons-material/Transform";
@@ -27,8 +27,8 @@ const VideoCapture = dynamic(
   () => import("../components/VideoCapture/VideoCapture"),
   { ssr: false },
 );
-const ImageCapture = dynamic(
-  () => import("../components/ImageCapture/ImageCapture"),
+const InventoryPdf = dynamic(
+  () => import("../components/InventoryPdf/InventoryPdf"),
   { ssr: false },
 );
 const ImageConvert = dynamic(
@@ -73,8 +73,8 @@ type TabSpec = {
 };
 
 const MODE_TABS: TabSpec[] = [
-  { label: "Decode Image", icon: <QrCodeScannerIcon />, Component: ImageCapture },
   { label: "Auto Scan (Free)", icon: <AutoAwesomeIcon />, Component: AutoScan },
+  { label: "Inventory PDF", icon: <TableChartIcon />, Component: InventoryPdf },
   { label: "Decode Video", icon: <VideocamIcon />, Component: VideoCapture },
   { label: "Generate Report", icon: <DescriptionIcon />, Component: GenerateReport },
   { label: "Convert File", icon: <TransformIcon />, Component: ImageConvert },

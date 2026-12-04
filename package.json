@@ -21,6 +21,8 @@
     "dynamsoft-barcode-reader-bundle": "10.2.1000",
     "file-saver": "^2.0.5",
     "heic2any": "^0.0.4",
+    "html2canvas-pro": "^2.6.6",
+    "jspdf": "^4.2.1",
     "jszip": "^3.10.1",
     "next": "^16.2.12",
     "react": "^19.2.8",
