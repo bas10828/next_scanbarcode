@@ -16,6 +16,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import EventIcon from "@mui/icons-material/Event";
 
 const API_URL =
   (process.env.NEXT_PUBLIC_OTDR_API_URL ?? "http://localhost:8001") + "/generate";
@@ -23,6 +24,8 @@ const API_URL =
 export default function OTDRReport() {
   const [files, setFiles] = useState<File[]>([]);
   const [projectName, setProjectName] = useState("OTDR");
+  // null = keep the test date stored in the .sor files; "YYYY-MM-DD" = override it in the PDF
+  const [testDate, setTestDate] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
@@ -61,6 +64,7 @@ export default function OTDRReport() {
     const form = new FormData();
     files.forEach((f) => form.append("files", f));
     form.append("project_name", projectName.trim() || "OTDR");
+    if (testDate) form.append("test_date", testDate);
 
     try {
       const res = await fetch(API_URL, { method: "POST", body: form });
@@ -98,6 +102,54 @@ export default function OTDRReport() {
         size="small"
         sx={{ mb: 2, width: 320 }}
       />
+
+      {/* Test date: from .sor by default, overridable */}
+      <Stack direction="row" sx={{ gap: 1, alignItems: "center", mb: 2, flexWrap: "wrap" }}>
+        {testDate === null ? (
+          <>
+            <Typography variant="body2" color="text.secondary">
+              วันที่ทดสอบ: ใช้วันที่จากไฟล์ .sor
+            </Typography>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<EventIcon />}
+              onClick={() => {
+                const now = new Date();
+                const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+                setTestDate(local.toISOString().slice(0, 10));
+                setDownloadUrl(null);
+              }}
+            >
+              Change
+            </Button>
+          </>
+        ) : (
+          <>
+            <TextField
+              label="วันที่ทดสอบ (แทนวันที่ใน .sor)"
+              type="date"
+              value={testDate}
+              onChange={(e) => {
+                setTestDate(e.target.value);
+                setDownloadUrl(null);
+              }}
+              size="small"
+              sx={{ width: 240 }}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+            <Button
+              size="small"
+              onClick={() => {
+                setTestDate(null);
+                setDownloadUrl(null);
+              }}
+            >
+              ใช้วันที่เดิม
+            </Button>
+          </>
+        )}
+      </Stack>
 
       {/* Drop zone */}
       <Box

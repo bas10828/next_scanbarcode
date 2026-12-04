@@ -4,6 +4,7 @@ Extracted from OTDR_Generator.pyw for use by the web API.
 """
 import os
 import io
+from datetime import datetime
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -108,7 +109,25 @@ def make_trace_image(distances, levels, events, fiber_num, wavelength):
     return buf
 
 
-def build_pdf(sor_files, output_pdf, project_name="OTDR", logo_path=None, progress_cb=None):
+def _apply_test_date(dt_str, test_date):
+    """Return dt_str with its calendar date replaced by test_date (a datetime.date).
+
+    The time of day from the .sor file is kept when dt_str can be parsed
+    (pyOTDR format: 'Wed Jan 15 10:23:11 2025'); otherwise only the date is shown.
+    """
+    if test_date is None:
+        return dt_str
+    try:
+        parsed = datetime.strptime(dt_str.strip(), "%a %b %d %H:%M:%S %Y")
+        return parsed.replace(year=test_date.year, month=test_date.month,
+                              day=test_date.day).strftime("%a %b %d %H:%M:%S %Y")
+    except (ValueError, AttributeError):
+        return test_date.strftime("%a %b %d %Y")
+
+
+def build_pdf(sor_files, output_pdf, project_name="OTDR", logo_path=None, progress_cb=None,
+              test_date=None):
+    """test_date: optional datetime.date that overrides the date read from the .sor files."""
     if progress_cb is None:
         progress_cb = lambda msg: None
 
@@ -215,6 +234,7 @@ def build_pdf(sor_files, output_pdf, project_name="OTDR", logo_path=None, progre
                 cover_dt = raw.split('(')[0].strip() if '(' in raw else raw
         except Exception:
             pass
+    cover_dt = _apply_test_date(cover_dt, test_date)
 
     story = []
     story.append(Spacer(1, 6*mm))
@@ -273,6 +293,7 @@ def build_pdf(sor_files, output_pdf, project_name="OTDR", logo_path=None, progre
         dt  = fp.get('date/time', '-') or '-'
         if '(' in dt:
             dt = dt.split('(')[0].strip()
+        dt = _apply_test_date(dt, test_date)
 
         hdr_data = [[Paragraph(f"Fiber #{fiber_num:02d}  —  {wav}  |  {fname}  |  {dt}", style_fhdr)]]
         hdr_tbl = Table(hdr_data, colWidths=[W - 30*mm])
